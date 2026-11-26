@@ -1,40 +1,32 @@
-const sideMenu = document.querySelector('#sideMenu');
-const navBar = document.querySelector("nav");
-const navLinks = document.querySelector("nav ul");
-
-function openmenu(){
-    sideMenu.style.transform = 'translateX(-16rem)';
-}
-function closemenu(){
-    sideMenu.style.transform = 'translateX(16rem)';
-}
-
-window.addEventListener('scroll', ()=>{
-    if(scrollY > 50){
-        navBar.classList.add('bg-white', 'bg-opacity-50', 'backdrop-blur-lg', 'shadow-sm', 'dark:bg-darkTheme', 'dark:shadow-white/20');
-        navLinks.classList.remove('bg-white','shadow-sm','bg-opacity-50', 'dark:border', 'dark:border-white/70', 'dark:bg-transparent');
-    }else{
-        navBar.classList.remove('bg-white', 'bg-opacity-50', 'backdrop-blur-lg', 'shadow-sm', 'dark:bg-darkTheme', 'dark:shadow-white/20');
-        navLinks.classList.add('bg-white','shadow-sm','bg-opacity-50', 'dark:border', 'dark:border-white/70', 'dark:bg-transparent');
-    }
-})
-
-//---------------light mode and dark mode---------------------------
-
-if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-    document.documentElement.classList.add('dark')
-  } else {
-    document.documentElement.classList.remove('dark')
-  }
-
-  function toggleTheme(){
-    document.documentElement.classList.toggle('dark')
-    if(document.documentElement.classList.contains('dark')){
-        localStorage.theme= 'dark';
-    }
-    else{
-        localStorage.theme = 'light';
-    }
-  }
+const menuButton = document.querySelector('.menu-toggle');
+const nav = document.querySelector('.nav');
+menuButton.addEventListener('click', () => {
+  const isOpen = nav.classList.toggle('open');
+  menuButton.setAttribute('aria-expanded', String(isOpen));
+});
+document.querySelectorAll('.nav a').forEach(link => link.addEventListener('click', () => {
+  nav.classList.remove('open');
+  menuButton.setAttribute('aria-expanded', 'false');
+}));
+document.querySelectorAll('.filter').forEach(button => {
+  button.addEventListener('click', () => {
+    document.querySelectorAll('.filter').forEach(item => item.classList.remove('active'));
+    button.classList.add('active');
+    const filter = button.dataset.filter;
+    document.querySelectorAll('.project-card').forEach(card => {
+      card.classList.toggle('hidden', filter !== 'all' && card.dataset.category !== filter);
+    });
+  });
+});
+document.getElementById('year').textContent = new Date().getFullYear();
 
 
+// Contact form: prepares a pre-filled email enquiry.
+document.getElementById('contactForm')?.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const data = new FormData(form);
+  const subject = encodeURIComponent(`Portfolio enquiry — ${data.get('subject')}`);
+  const body = encodeURIComponent(`Name: ${data.get('name')}\nEmail: ${data.get('email')}\nEnquiry: ${data.get('subject')}\n\nMessage:\n${data.get('message')}`);
+  window.location.href = `mailto:alagarraja75@gmail.com?subject=${subject}&body=${body}`;
+});
